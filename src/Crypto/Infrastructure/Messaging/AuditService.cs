@@ -20,8 +20,8 @@ public class AuditService
                  var auditLog = new UserAuditLogs
            (
             userId: audit.UserId,
-            action: audit.Action,
-            ipAddress: audit.IpAddress 
+            action: audit.Action
+            // ipAddress: audit.IpAddress 
             );
             await _db.logs.AddAsync(auditLog);
             await _db.SaveChangesAsync();
