@@ -5,16 +5,16 @@ public class User
 {
     public PublicName PublicName {get; private set;}
     public UserTag Tag {get; private set;}
-    public Email Email {get; private set;}
+    // public Email? Email {get; private set;}
     public string Id {get; private set;}
     public DateTime RegistrationTime {get;private set;}
     public bool IsBlocked{get;private set;} = false;
 
     private User() { }
 
-public User(Email email, PublicName publicName,UserTag tag, bool isBlocked)
+public User(/*Email email,*/ PublicName publicName,UserTag tag, bool isBlocked)
     {
-        Email = email;
+        //Email = email;
         PublicName = publicName;
         Tag = tag;
         IsBlocked = isBlocked;
@@ -38,5 +38,7 @@ public class AuthUser
         Login = _Login;
         Password = _Password;
     }
-
+    private AuthUser() 
+    { 
+    }
 }

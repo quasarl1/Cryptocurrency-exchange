@@ -4,15 +4,14 @@ public class UserAuditLogs
     public string Id { get; private set; }
     public string UserId { get; private set; }
     public string Action { get; private set; }
-    public string IpAddress { get; private set; }
     public DateTime RegistrationTime { get; private set; }
 
 
-    public UserAuditLogs(string userId,string action,string ipAddress){
+    public UserAuditLogs(string userId,string action){
         Id = "audit_" + Guid.NewGuid().ToString();
         UserId = userId;
         Action = action;
-        IpAddress = ipAddress;
+        // IpAddress = ipAddress!;
         RegistrationTime = DateTime.UtcNow; 
     }
 
