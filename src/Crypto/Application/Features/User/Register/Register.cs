@@ -1,24 +1,24 @@
+using System.Runtime.InteropServices.ComTypes;
 using System.ComponentModel.DataAnnotations;
 using System.Reflection.Metadata;
 using CryptoExchange.Common.Response;
 using CryptoExchange.Models;
 using MediatR;
-using CryptoExchange;
 using CryptoExchange.Data;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.EntityFrameworkCore;
-using Superpower.Model;
 using UserDomain = CryptoExchange.Models.User;
-using System.Runtime.CompilerServices;
 using CryptoExchange.Events;
-using System.Net;
+using StackExchange.Redis;
 namespace CryptoExchange.Features.User;
 public class RegisterHandler : IRequestHandler<RecordRegister,BaseResponse<UserDto>>
 {
     private readonly IEventPublisher publisher;
     private readonly DataBase db;
-    public RegisterHandler(IEventPublisher _publisher, DataBase _db)
+    private readonly ILogger ilogger;
+    public RegisterHandler(ILogger<RegisterHandler> _logger, IEventPublisher _publisher, DataBase _db)
     {
+        ilogger = _logger;
         publisher = _publisher ?? throw new ArgumentNullException(nameof(_publisher));
         db = _db;
     }
@@ -26,7 +26,9 @@ public class RegisterHandler : IRequestHandler<RecordRegister,BaseResponse<UserD
     {
         var user = await db.authUsers.AsNoTracking().FirstOrDefaultAsync(u => u.Login.Value == record.Login.Value,cancellationToken);
         if( user != null) throw new ValidationException("Login is already used");
+
         var password = BCrypt.Net.BCrypt.HashPassword(record.Password.Value);
+        
         var userModel = new UserDomain
         (
             record.Name,
@@ -39,18 +41,34 @@ public class RegisterHandler : IRequestHandler<RecordRegister,BaseResponse<UserD
             record.Login,
             password
         );
+        using var IDbContextTransaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        try 
+        {
         await db.users.AddAsync(userModel,cancellationToken);
-//have to add jwt token 
         await db.authUsers.AddAsync(authModel,cancellationToken);
         await db.SaveChangesAsync();
+        await IDbContextTransaction.CommitAsync(cancellationToken);
+        }
+
+        catch(Exception ex)
+        {
+            await IDbContextTransaction.RollbackAsync(cancellationToken);
+            
+            /*var key = $"{ex.GetType().Name}:v1:{ex.TargetSite?.DeclaringType?.Name}:{ex.TargetSite?.Name}";
+             var rediscache = await redis.StringSetAsync(key,ex.Message,TimeSpan.FromMinutes(20));
+            */
+
+            ilogger.LogError(ex, "Registration Failed.");
+            throw;
+        }
+
         await publisher.PublishAsync(new UserRegisteredEvent(userId: userModel.Id,registrationTime: DateTime.UtcNow), cancellationToken);
+        
         var UserDto = new UserDto
         {
-          PublicName = userModel.PublicName.ToString(),
-          UserTag = userModel.Tag.ToString(),
-          // Email = userModel.email 
-          Id = userModel.Id,
-          IsBlocked = false,
+        UserTag = userModel.Tag.ToString(),
+        Id = userModel.Id,
+        IsBlocked = false,
         };
         return BaseResponse<UserDto>.Ok(UserDto);
     }
