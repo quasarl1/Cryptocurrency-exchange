@@ -19,7 +19,7 @@ public class RegisterHandler : IRequestHandler<RecordRegister,BaseResponse<UserD
     private readonly DataBase db;
     public RegisterHandler(IEventPublisher _publisher, DataBase _db)
     {
-        publisher = _publisher;
+        publisher = _publisher ?? throw new ArgumentNullException(nameof(_publisher));
         db = _db;
     }
     public async Task<BaseResponse< UserDto>> Handle(RecordRegister record, CancellationToken cancellationToken)
@@ -29,7 +29,6 @@ public class RegisterHandler : IRequestHandler<RecordRegister,BaseResponse<UserD
         var password = BCrypt.Net.BCrypt.HashPassword(record.Password.Value);
         var userModel = new UserDomain
         (
-            record.email,
             record.Name,
             record.UserTag,
             false
@@ -43,8 +42,8 @@ public class RegisterHandler : IRequestHandler<RecordRegister,BaseResponse<UserD
         await db.users.AddAsync(userModel,cancellationToken);
 //have to add jwt token 
         await db.authUsers.AddAsync(authModel,cancellationToken);
-        await publisher.PublishAsync(new UserRegisteredEvent(userId: user.Id,registrationTime: DateTime.UtcNow), cancellationToken);
         await db.SaveChangesAsync();
+        await publisher.PublishAsync(new UserRegisteredEvent(userId: userModel.Id,registrationTime: DateTime.UtcNow), cancellationToken);
         var UserDto = new UserDto
         {
           PublicName = userModel.PublicName.ToString(),
