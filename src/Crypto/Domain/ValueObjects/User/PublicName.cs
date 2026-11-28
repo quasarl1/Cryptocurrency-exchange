@@ -29,6 +29,8 @@ private static HashSet<string> _reserved = new(StringComparer.OrdinalIgnoreCase)
                 if(!Valid.IsMatch(normalized)) throw new ValidationException("the Name can't contain =!@#$%^&*()_-+=&,.';][{}]");
         Value = normalized;
     }
+    private PublicName()
+    {}
     public static void LoadReserved(IEnumerable<string> names)
 
         => _reserved = new HashSet<string>(names, StringComparer.OrdinalIgnoreCase);

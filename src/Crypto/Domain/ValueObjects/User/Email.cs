@@ -22,4 +22,7 @@ public sealed record Email
            }
         Value = normalized;
     }
+    private Email() 
+    { 
+    }
 }

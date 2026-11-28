@@ -24,10 +24,14 @@ public sealed record UserTag
 
         // IsMatch для проверки содержимого
         
-                    if(normalized.Length > 32 || Valid.IsMatch(normalized))
+                    if(normalized.Length > 32 || !Valid.IsMatch(normalized))
               {
                     throw new ValidationException("the Length of a Tag can't be more than 32 symbols or can't contain ' '^[a-zA-Z0-9](),-,$");
               }
         Value = normalized;
     }
+    private UserTag()
+      {
+            
+      }
 }
