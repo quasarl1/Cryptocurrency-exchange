@@ -24,6 +24,8 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             
         builder.OwnsOne(u => u.Tag, tag =>
         {
+         
+         
             tag.Property(t => t.Value).HasColumnName("UserTag");
         });
             builder.OwnsOne(u => u.PublicName, name =>
