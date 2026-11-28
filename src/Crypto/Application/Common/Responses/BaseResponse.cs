@@ -1,3 +1,5 @@
+using CryptoExchange.Models;
+
 namespace CryptoExchange.Common.Response;
 
 public class BaseResponse<T> 
@@ -19,5 +21,6 @@ public class BaseResponse<T>
     ListErrors = ListErrors ?? new List<string>()
     };
     public static BaseResponse<IEnumerable<T>> Delete(string message = "success deleted") => new() 
-    {Success = true, Message = message, Data = Enumerable.Empty<T>()}; 
+    {Success = true, Message = message, Data = Enumerable.Empty<T>()};
+
 }
