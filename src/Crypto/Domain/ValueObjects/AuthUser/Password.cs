@@ -16,4 +16,8 @@ public Password(string value)
 
         Value = normalized;
     }
-}
+    private Password()
+    {
+        
+    }
+} 

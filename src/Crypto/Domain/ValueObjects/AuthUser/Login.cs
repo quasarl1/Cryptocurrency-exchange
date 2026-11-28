@@ -19,12 +19,16 @@ public sealed record Login
 
         // IsMatch для проверки содержимого
         
-                    if(normalized.Length > 32 || Valid.IsMatch(normalized))
+                    if(normalized.Length > 32 || !Valid.IsMatch(normalized))
               {
                     throw new ValidationException("the Length of a Login can't be more than 32 symbols or can't contain ' '^[a-zA-Z0-9](),-,$");
               }
         Value = normalized;
     }
+    private Login()     
+      {
+            
+      }
 }
 
 //add addReserved
