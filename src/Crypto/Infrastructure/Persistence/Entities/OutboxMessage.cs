@@ -2,10 +2,6 @@ using System.Net;
 using Microsoft.IdentityModel.Tokens;
 
 namespace CryptoExchange.Models;
-public enum Type
-{
-    UserRegistered
-}
 public class OutboxMessage
 {
     // HAVE TO ADD 
@@ -30,8 +26,7 @@ public class OutboxMessage
         RetryCount = 0;
         ErrorMessage = null;
     }
-
-
+    
     public void MarkAsProcessed()
     {
         ProcessedAt = DateTime.UtcNow;
