@@ -1,3 +1,4 @@
+
 using CryptoExchange;
 using CryptoExchange.Common.Response;
 using CryptoExchange.Data;
@@ -8,7 +9,10 @@ using CryptoExchange.Models;
 using MediatR;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Moq;
+using NSubstitute;
+using Serilog;
 namespace Crypto.Tests;
 public class OutboxTests(   )
 {
@@ -59,12 +63,27 @@ public class OutboxTests(   )
         Message = "User found"
     };
     var serviceMock = new Mock<IEventPublisher>();
-    var mediatorMock = new Mock<IMediator>();
+    var mediatrMock = new Mock<IMediator>();
+    var IloggerMock = new Mock<Microsoft.Extensions.Logging.ILogger<RegisterHandler>>();
+
     serviceMock.Setup(m => m.PublishAsync(domain, It.IsAny<CancellationToken>()));
-    mediatorMock.Setup(m => m.Send(command, It.IsAny<CancellationToken>())).Returns(Task.FromResult(response));
-    var handler = new RegisterHandler(serviceMock.Object,db);
+    mediatrMock.Setup(m => m.Send(command, It.IsAny<CancellationToken>())).Returns(Task.FromResult(response));
+    var handler = new RegisterHandler(IloggerMock.Object,serviceMock.Object,db);
     var result = await handler.Handle(command, CancellationToken.None);
     Assert.True(result.Success);
+
+IloggerMock.Setup(x => x.Log(
+    It.IsAny<LogLevel>(), 
+    It.IsAny<EventId>(), 
+    It.IsAny<It.IsAnyType>(), 
+    It.IsAny<Exception>(), 
+    It.IsAny<Func<It.IsAnyType, Exception?, string>>()))
+    .Callback((LogLevel level, EventId id, object state, Exception ex, Func<object, Exception, string> formatter) =>
+    {
+    });
+    mediatrMock.Setup(
+        u => u.Send(It.IsAny<RecordRegister>, It.IsAny<CancellationToken>())
+    );
 
     serviceMock.Verify(
         m => m.PublishAsync(It.IsAny<UserRegisteredEvent>(), It.IsAny<CancellationToken>()),
