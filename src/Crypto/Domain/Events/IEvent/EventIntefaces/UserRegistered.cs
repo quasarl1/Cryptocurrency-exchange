@@ -4,10 +4,11 @@ namespace CryptoExchange.Events;
 public record UserRegisteredEvent : IAuditableInterface
 {
     public string UserId { get; init; }
-    public string? IpAddress { get; init; }
-    public string? Email { get; init; }
+    /*public string? IpAddress { get; init; }
+     public string? Email { get; init; }
     public string? PublicName { get; init; }
     public string? UserTag { get; init; }
+    */
     public DateTime RegistrationTime { get; init; }
     public string Action => "UserRegistered";
 
