@@ -14,11 +14,28 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 
 
         // Unique Tag/Email for removing coincidences
-        builder.HasIndex(u => u.Tag).IsUnique();
         //Tag can be changed once every 3 weeks
-        builder.HasIndex(u => u.Email).IsUnique();  
+        // builder.HasIndex(u => u.Email).IsUnique();  
 
+        builder.HasOne<AuthUser>().WithOne().HasForeignKey<AuthUser>
+        (
+            a => a.UserId
+        );
+            
+        builder.OwnsOne(u => u.Tag, tag =>
+        {
+            tag.Property(t => t.Value).HasColumnName("UserTag");
+        });
+            builder.OwnsOne(u => u.PublicName, name =>
+        {
+            name.Property(n => n.Value).HasColumnName("PublicName");
+        });
+        
 
-        builder.HasOne<AuthUser>().WithOne().HasForeignKey<AuthUser>(a => a.UserId);
+        /* builder.OwnsOne(u => u.Email, email =>
+        {
+            email.Property(e => e.Value).HasColumnName("Email");
+        });
+        */
     }
 }
