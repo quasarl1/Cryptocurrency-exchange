@@ -7,17 +7,19 @@ public class User
     public UserTag Tag {get; private set;}
     // public Email? Email {get; private set;}
     public string Id {get; private set;}
+    public bool IsUnauthorized {get; private set;} = false;
     public DateTime RegistrationTime {get;private set;}
     public bool IsBlocked{get;private set;} = false;
 
     private User() { }
 
-public User(/*Email email,*/ PublicName publicName,UserTag tag, bool isBlocked)
+public User(PublicName publicName,UserTag tag, bool isBlocked, DateTime registrationtime)
     {
         //Email = email;
         PublicName = publicName;
         Tag = tag;
         IsBlocked = isBlocked;
+        RegistrationTime = registrationtime;
         Id = "usr" + Guid.CreateVersion7();
     }
 
