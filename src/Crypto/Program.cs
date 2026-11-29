@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 using CryptoExchange;
 using Serilog;
+using MediatR;
 using Swashbuckle.AspNetCore.SwaggerUI;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
@@ -17,6 +18,8 @@ using Hangfire;
 using Hangfire.SqlServer;
 using Hangfire.PostgreSql;
 using CryptoExchange.Jobs;
+using CryptoExchange.EventService;
+using CryptoExchange.Events;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,16 +41,7 @@ builder.Host.UseSerilog((context, services, config) => config
         retainedFileCountLimit: 14));   //how much files
 
 
-builder.Services.AddHangfire(config => config
-    .SetDataCompatibilityLevel(CompatibilityLevel.Version_170)
-    .UseSimpleAssemblyNameTypeSerializer()
-    .UseRecommendedSerializerSettings()
-    .UsePostgreSqlStorage(c => c.UseNpgsqlConnection(
-        builder.Configuration.GetConnectionString("DefaultConnection"))));
 
-builder.Services.AddTransient<ProccessOutBoxJob>();
-
-builder.Services.AddHangfireServer();
 
 static string RequireEnv(string name) =>
     Environment.GetEnvironmentVariable(name)
@@ -64,8 +58,16 @@ var pass = RequireEnv("DB_PASSWORD");
 
 var connectionString = $"Host={host};Port={port};Database={db_};Username={user};Password={pass}";
 
+builder.Services.AddHangfire(config => config
+    .SetDataCompatibilityLevel(CompatibilityLevel.Version_170)
+    .UseSimpleAssemblyNameTypeSerializer()
+    .UseRecommendedSerializerSettings()
+    .UsePostgreSqlStorage(c => c.UseNpgsqlConnection(connectionString))); // ✅ Используем переменную из ENV
+builder.Services.AddScoped<IEventPublisher, OutboxEventPublisher>();
+builder.Services.AddScoped<AuditService>(); 
+builder.Services.AddTransient<ProccessOutBoxJob>();
 
-
+builder.Services.AddHangfireServer();
 
 builder.Services.AddControllers();
 
@@ -76,19 +78,19 @@ builder.Services.AddDbContext<DataBase>(options =>
 
 builder.Services.AddCors(options =>
 {
-   options.AddPolicy("AllowAll", policy =>
-   {
-       policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader();
-   }) ;
-
-
-//validation + creating a service
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader();
+    });
+});
 
 builder.Services.AddOptions<JwtOptions>()
     .Bind(builder.Configuration.GetSection(JwtOptions.SelectionName))
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
+//validation + creating a service
 
 var secretKey = builder.Configuration["Jwt:Key"];
 
@@ -104,22 +106,24 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         }; 
     });
 
-});
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
+    var recurringJobManager = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
     RecurringJob.AddOrUpdate<ProccessOutBoxJob>(
         "process-outbox",
         job => job.ExecuteAsync(CancellationToken.None),
         Cron.Minutely);
 }
+
 app.UseSerilogRequestLogging();
 // app.UseMiddleware<Checker>(); //add #1
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
+    app.UseHangfireDashboard("/hangfire"); 
 }
 app.UseAuthentication();
 app.UseAuthorization(); 
