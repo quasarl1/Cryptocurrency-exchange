@@ -33,7 +33,8 @@ public class RegisterHandler : IRequestHandler<RecordRegister,BaseResponse<UserD
         (
             record.Name,
             record.UserTag,
-            false
+            false,
+            DateTime.UtcNow
         );
         var authModel = new AuthUser
         (
