@@ -25,8 +25,7 @@ public class OutboxEventPublisher : IEventPublisher
             userId: domainEvent.UserId,
             type: "UserRegistered" 
         ));
-        await _db.SaveChangesAsync();
-        await Task.CompletedTask;
-        return;
+        await _db.SaveChangesAsync(ct);
+
     }
 }
