@@ -20,6 +20,11 @@ using Hangfire.PostgreSql;
 using CryptoExchange.Jobs;
 using CryptoExchange.EventService;
 using CryptoExchange.Events;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
+using OpenTelemetry.Metrics;
+using FluentAssertions;
+using OpenTelemetry.Exporter;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +32,43 @@ builder.Configuration.AddEnvironmentVariables();
 builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGen();
 var names = builder.Configuration.GetSection("Forbidden_names:Names").Get<string[]>() ?? [];
+
+var serviceName = "CryptoExchange.Api";
+var serviceVersion = "1.0.0";
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(resource => resource
+        .AddService(serviceName: serviceName, serviceVersion: serviceVersion))
+    //   Tracing
+    .WithTracing(tracing =>
+    {
+        tracing
+
+            .AddAspNetCoreInstrumentation() 
+
+            .AddEntityFrameworkCoreInstrumentation(options =>
+            {
+                options.SetDbStatementForText = true; 
+            })
+            .AddConsoleExporter(); 
+            
+    })
+
+    // Metrics
+    .WithMetrics(metrics =>
+    {
+        metrics
+            // take asp.net
+            .AddAspNetCoreInstrumentation()
+            // take
+            .AddRuntimeInstrumentation()
+            // per 5 sec runtime
+            .AddConsoleExporter();
+        metrics.AddReader(new PeriodicExportingMetricReader(
+            new ConsoleMetricExporter(new ConsoleExporterOptions()),
+            5000
+        ));
+    });
+
 
 PublicName.LoadReserved(names);
 
@@ -47,7 +89,7 @@ static string RequireEnv(string name) =>
     Environment.GetEnvironmentVariable(name)
     ?? throw new InvalidOperationException($"Environment variable '{name}' is not set");
 
-Env.Load("Docker-compose.env");
+Env.Load("Docker.env");
 
 // TAKING FROM ===>DOCKER.ENV<===
 var host = RequireEnv("DB_HOST");
