@@ -1,3 +1,4 @@
+using System.Threading;
 using System.Runtime.InteropServices.ComTypes;
 using System.ComponentModel.DataAnnotations;
 using System.Reflection.Metadata;
@@ -31,6 +32,7 @@ public class RegisterHandler : IRequestHandler<RecordRegister,BaseResponse<UserD
         
         var userModel = new UserDomain
         (
+            // ip adress - register
             record.Name,
             record.UserTag,
             false,
@@ -48,6 +50,7 @@ public class RegisterHandler : IRequestHandler<RecordRegister,BaseResponse<UserD
         await db.users.AddAsync(userModel,cancellationToken);
         await db.authUsers.AddAsync(authModel,cancellationToken);
         await db.SaveChangesAsync();
+
         await IDbContextTransaction.CommitAsync(cancellationToken);
         }
 
@@ -64,7 +67,6 @@ public class RegisterHandler : IRequestHandler<RecordRegister,BaseResponse<UserD
         }
 
         await publisher.PublishAsync(new UserRegisteredEvent(userId: userModel.Id,registrationTime: DateTime.UtcNow), cancellationToken);
-        
         var UserDto = new UserDto
         {
         UserTag = userModel.Tag.ToString(),
