@@ -38,6 +38,7 @@ var serviceVersion = "1.0.0";
 builder.Services.AddOpenTelemetry()
     .ConfigureResource(resource => resource
         .AddService(serviceName: serviceName, serviceVersion: serviceVersion))
+    
     //   Tracing
     .WithTracing(tracing =>
     {
@@ -48,6 +49,10 @@ builder.Services.AddOpenTelemetry()
             .AddEntityFrameworkCoreInstrumentation(options =>
             {
                 options.SetDbStatementForText = true; 
+            })
+            .AddOtlpExporter(options =>
+            {
+                options.Endpoint = new Uri("http://jaeger:4317");
             })
             .AddConsoleExporter(); 
             
