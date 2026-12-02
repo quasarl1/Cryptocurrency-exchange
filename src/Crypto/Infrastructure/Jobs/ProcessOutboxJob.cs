@@ -28,7 +28,7 @@ public class ProccessOutBoxJob
     {
         await using var scope = _scope.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<DataBase>();
-        var messages = await db.outboxMessages.Where(u => u.ProcessedAt == null).OrderBy(u => u.CreatedAt).Take(100).ToListAsync();
+        var messages = await db.outboxMessages.Where(u => u.ProcessedAt == null).OrderBy(u => u.CreatedAt).Take(100).ToListAsync(token);
         foreach(var message in messages)
         {
             try
@@ -41,7 +41,7 @@ public class ProccessOutBoxJob
                 _logger.LogError(ex, "Failed to process message ${MessageId}", message.Id);
                 message.MarkAsFailed(ex.Message);
             }
-            await db.SaveChangesAsync();
+            await db.SaveChangesAsync(token);
         }
     }
     public async Task ProccessMessageAsync(OutboxMessage message, CancellationToken token)
