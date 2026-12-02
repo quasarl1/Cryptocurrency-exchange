@@ -30,7 +30,7 @@
 
 ##  IN FUTURE: 
 - `Polly` = [now] => [x]
-- `Full Register` = [now] => [x] - `complete`
+- `Full Register` = [now] => [V] - `complete`
 - `OutboxJob` = [now] => [V] - `complete`
 - `Aspire Dashboard` = [now] => [x]
 
