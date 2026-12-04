@@ -15,5 +15,12 @@ public class AuthUserConfiguration : IEntityTypeConfiguration<AuthUser>
             login.Property(l => l.Value).HasColumnName("Login");
             login.HasIndex(l => l.Value).IsUnique();
         });
+        builder
+        .Property(u => u.Login)
+        .HasConversion(
+            v => v.Value, 
+            v => new Login(v)
+        );
+        builder.Ignore(u => u.LoginValue);
     }
 }
