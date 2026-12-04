@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using UserDomain = CryptoExchange.Models.User;
 using CryptoExchange.Events;
 using StackExchange.Redis;
-namespace CryptoExchange.Features.User;
+namespace CryptoExchange.Features;
 public class RegisterHandler : IRequestHandler<RecordRegister,BaseResponse<UserDto>>
 {
     private readonly IEventPublisher publisher;
