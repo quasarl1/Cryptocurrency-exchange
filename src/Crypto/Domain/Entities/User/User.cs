@@ -24,7 +24,6 @@ public User(PublicName publicName,UserTag tag, bool isBlocked, DateTime registra
     }
 
 }
-//add second User for containing hashes BCRYPT  =====> Authorization
 
 public class AuthUser
 {
@@ -32,6 +31,7 @@ public class AuthUser
     public string UserId {get; private set;}
     public Login Login {get;private set;}
     public string Password {get;private set;}
+    public string LoginValue => Login.Value; 
 
     public AuthUser(string _Userid, Login _Login, string _Password)
     {
