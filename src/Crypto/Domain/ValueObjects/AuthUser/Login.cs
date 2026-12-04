@@ -7,6 +7,7 @@ public sealed record Login
 {
     private static readonly Regex Valid = new(@"^[a-zA-Z0-9_-]{3,30}$", RegexOptions.Compiled);
     public string Value {get;}
+    public string GetValue() => Value;
     public Login(string value)
     {
                     if (string.IsNullOrWhiteSpace(value))
