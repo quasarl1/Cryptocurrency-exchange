@@ -20,7 +20,7 @@ public User(PublicName publicName,UserTag tag, bool isBlocked, DateTime registra
         Tag = tag;
         IsBlocked = isBlocked;
         RegistrationTime = registrationtime;
-        Id = "usr" + Guid.CreateVersion7();
+        Id = "usr_" + Guid.CreateVersion7();
     }
 
 }
