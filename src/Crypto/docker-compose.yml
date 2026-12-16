@@ -5,13 +5,13 @@ services:
     image: redis:alpine
     container_name: crypto_redis
     ports:
-      - "6379:6379"
+      - "6300:6379"
     restart: always
     volumes:
       - redis-data:/data
 
   db:
-    image: postgres:latest
+    image: postgres:17-alpine
     container_name: crypto-postgres
     restart: always
     env_file:
@@ -45,12 +45,10 @@ services:
       - "4318:4318"
     environment:
       - COLLECTOR_ZIPKIN_HOST_PORT=:9411
-      - SPAN_STORAGE_TYPE=badger
+      - SPAN_STORAGE_TYPE=memory
       - BADGER_EPHEMERAL=false
       - BADGER_DIRECTORY_VALUE=/badger/data
       - BADGER_DIRECTORY_KEY=/badger/key
-    volumes:
-      - jaeger-data:/badger
 
 networks:
   default:
