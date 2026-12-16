@@ -11,7 +11,6 @@ using Npgsql;
 using CryptoExchange;
 using Serilog;
 using MediatR;
-using Swashbuckle.AspNetCore.SwaggerUI;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Hangfire;
@@ -30,7 +29,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Configuration.AddEnvironmentVariables();
 builder.Services.AddOpenApi();
-builder.Services.AddSwaggerGen();
 var names = builder.Configuration.GetSection("Forbidden_names:Names").Get<string[]>() ?? [];
 
 var serviceName = "CryptoExchange.Api";
@@ -104,6 +102,9 @@ var user = RequireEnv("DB_USER");
 var pass = RequireEnv("DB_PASSWORD");
 
 var connectionString = $"Host={host};Port={port};Database={db_};Username={user};Password={pass}";
+var redisHost = Environment.GetEnvironmentVariable("REDIS_HOST") ?? "localhost";
+var redisPort = Environment.GetEnvironmentVariable("REDIS_PORT") ?? "6379";
+var redisConnectionString = $"{redisHost}:{redisPort}";
 
 builder.Services.AddHangfire(config => config
     .SetDataCompatibilityLevel(CompatibilityLevel.Version_170)
@@ -168,8 +169,7 @@ app.UseSerilogRequestLogging();
 // app.UseMiddleware<Checker>(); //add #1
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.MapOpenApi();
     app.UseHangfireDashboard("/hangfire"); 
 }
 app.UseAuthentication();
