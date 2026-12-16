@@ -1,7 +1,5 @@
-using System.Threading;
-using System.Runtime.InteropServices.ComTypes;
+
 using System.ComponentModel.DataAnnotations;
-using System.Reflection.Metadata;
 using CryptoExchange.Common.Response;
 using CryptoExchange.Models;
 using MediatR;
@@ -17,11 +15,13 @@ public class RegisterHandler : IRequestHandler<RecordRegister,BaseResponse<UserD
     private readonly IEventPublisher publisher;
     private readonly DataBase db;
     private readonly ILogger ilogger;
-    public RegisterHandler(ILogger<RegisterHandler> _logger, IEventPublisher _publisher, DataBase _db)
+    private readonly StackExchange.Redis.IDatabase redis;
+    public RegisterHandler(ILogger<RegisterHandler> _logger, IEventPublisher _publisher, DataBase _db, IConnectionMultiplexer _multiplexer)
     {
         ilogger = _logger;
         publisher = _publisher ?? throw new ArgumentNullException(nameof(_publisher));
         db = _db;
+        redis = _multiplexer.GetDatabase();
     }
     public async Task<BaseResponse< UserDto>> Handle(RecordRegister record, CancellationToken cancellationToken)
     {
@@ -67,6 +67,10 @@ public class RegisterHandler : IRequestHandler<RecordRegister,BaseResponse<UserD
         }
 
         await publisher.PublishAsync(new UserRegisteredEvent(userId: userModel.Id,registrationTime: DateTime.UtcNow), cancellationToken);
+        
+        var rediskey = $"user:login:v1:{authModel.Login.Value}";
+        await redis.StringSetAsync(rediskey, userModel.Id.ToString(), TimeSpan.FromMinutes(10));
+
         var UserDto = new UserDto
         {
         UserTag = userModel.Tag.ToString(),
