@@ -9,12 +9,15 @@ using Microsoft.EntityFrameworkCore;
 using UserDomain = CryptoExchange.Models.User;
 using CryptoExchange.Events;
 using StackExchange.Redis;
+using BCrypt.Net;
+using Microsoft.AspNetCore.Http.HttpResults;
 namespace CryptoExchange.Features;
 public class RegisterHandler : IRequestHandler<RecordRegister,BaseResponse<UserDto>>
 {
     private readonly IEventPublisher publisher;
     private readonly DataBase db;
     private readonly ILogger ilogger;
+    private const int PasswordWorkFactor = 11;
     private readonly StackExchange.Redis.IDatabase redis;
     public RegisterHandler(ILogger<RegisterHandler> _logger, IEventPublisher _publisher, DataBase _db, IConnectionMultiplexer _multiplexer)
     {
@@ -25,11 +28,9 @@ public class RegisterHandler : IRequestHandler<RecordRegister,BaseResponse<UserD
     }
     public async Task<BaseResponse< UserDto>> Handle(RecordRegister record, CancellationToken cancellationToken)
     {
-        var user = await db.authUsers.AsNoTracking().FirstOrDefaultAsync(u => u.Login.Value == record.Login.Value,cancellationToken);
-        if( user != null) throw new ValidationException("Login is already used");
-
-        var password = BCrypt.Net.BCrypt.HashPassword(record.Password.Value);
-        
+        var user = await db.authUsers.AsNoTracking().AnyAsync(u => u.Login.Value == record.Login.Value,cancellationToken);
+        if(user) throw new InvalidOperationException("Login is already used");
+        var password = BCrypt.Net.BCrypt.HashPassword(record.Password.Value, workFactor : PasswordWorkFactor);
         var userModel = new UserDomain
         (
             // ip adress - register
