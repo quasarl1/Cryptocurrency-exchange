@@ -24,6 +24,8 @@ using OpenTelemetry.Trace;
 using OpenTelemetry.Metrics;
 using FluentAssertions;
 using OpenTelemetry.Exporter;
+using Scalar.AspNetCore;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -102,15 +104,20 @@ var user = RequireEnv("DB_USER");
 var pass = RequireEnv("DB_PASSWORD");
 
 var connectionString = $"Host={host};Port={port};Database={db_};Username={user};Password={pass}";
+
+// REDIS connection
 var redisHost = Environment.GetEnvironmentVariable("REDIS_HOST") ?? "localhost";
 var redisPort = Environment.GetEnvironmentVariable("REDIS_PORT") ?? "6379";
 var redisConnectionString = $"{redisHost}:{redisPort}";
 
+builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
+    ConnectionMultiplexer.Connect(redisConnectionString));
+    
 builder.Services.AddHangfire(config => config
     .SetDataCompatibilityLevel(CompatibilityLevel.Version_170)
     .UseSimpleAssemblyNameTypeSerializer()
     .UseRecommendedSerializerSettings()
-    .UsePostgreSqlStorage(c => c.UseNpgsqlConnection(connectionString))); // ✅ Используем переменную из ENV
+    .UsePostgreSqlStorage(c => c.UseNpgsqlConnection(connectionString))); 
 builder.Services.AddScoped<IEventPublisher, OutboxEventPublisher>();
 builder.Services.AddScoped<AuditService>(); 
 builder.Services.AddTransient<ProccessOutBoxJob>();
@@ -170,6 +177,7 @@ app.UseSerilogRequestLogging();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference();
     app.UseHangfireDashboard("/hangfire"); 
 }
 app.UseAuthentication();
