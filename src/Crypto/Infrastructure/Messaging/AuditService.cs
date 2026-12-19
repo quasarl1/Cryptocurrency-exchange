@@ -23,8 +23,8 @@ public class AuditService
             action: audit.Action
             // ipAddress: audit.IpAddress 
             );
-            await _db.logs.AddAsync(auditLog);
-            await _db.SaveChangesAsync();
+            await _db.logs.AddAsync(auditLog,token);
+            await _db.SaveChangesAsync(token);
             return;
                 }
         }
