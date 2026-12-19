@@ -10,6 +10,7 @@ public class User
     public bool IsUnauthorized {get; private set;} = false;
     public DateTime RegistrationTime {get;private set;}
     public bool IsBlocked{get;private set;} = false;
+    public AuthUser? AuthUser { get; private set; }
 
     private User() { }
 
@@ -32,13 +33,15 @@ public class AuthUser
     public Login Login {get;private set;}
     public string Password {get;private set;}
     public string LoginValue => Login.Value; 
+    public User User { get; private set; }
 
-    public AuthUser(string _Userid, Login _Login, string _Password)
+    public AuthUser(string _Userid, Login _Login, string _Password, User _User)
     {
         Id = "auth_" + Guid.CreateVersion7();
         UserId = _Userid;
         Login = _Login;
         Password = _Password;
+        User = _User;
     }
     private AuthUser() 
     { 
