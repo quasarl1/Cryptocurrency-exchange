@@ -59,7 +59,6 @@ public class ProccessOutBoxJob
                 );
                 await _service.LogAsync(userEvent,token);
                 break;
-        
             default:
                 _logger.LogWarning("Unknown message type: {Type}", message.Type);
                 break;
