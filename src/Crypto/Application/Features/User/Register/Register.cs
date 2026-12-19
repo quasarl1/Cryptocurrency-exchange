@@ -43,7 +43,8 @@ public class RegisterHandler : IRequestHandler<RecordRegister,BaseResponse<UserD
         (
             userModel.Id,
             record.Login,
-            password
+            password,
+            userModel
         );
         using var IDbContextTransaction = await db.Database.BeginTransactionAsync(cancellationToken);
         try 
