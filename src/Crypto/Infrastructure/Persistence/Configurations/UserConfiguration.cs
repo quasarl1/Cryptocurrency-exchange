@@ -11,21 +11,20 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
     {
         //general Key
         builder.HasKey(u => u.Id);
-
+        
+        builder.HasKey(a => a.Id);
+        builder.Property(a => a.Id).ValueGeneratedNever();
 
         // Unique Tag/Email for removing coincidences
         //Tag can be changed once every 3 weeks
         // builder.HasIndex(u => u.Email).IsUnique();  
 
-        builder.HasOne<AuthUser>().WithOne().HasForeignKey<AuthUser>
+        builder.HasOne<User>().WithOne().HasForeignKey<AuthUser>
         (
             a => a.UserId
         );
-            
         builder.OwnsOne(u => u.Tag, tag =>
         {
-         
-         
             tag.Property(t => t.Value).HasColumnName("UserTag");
         });
             builder.OwnsOne(u => u.PublicName, name =>
