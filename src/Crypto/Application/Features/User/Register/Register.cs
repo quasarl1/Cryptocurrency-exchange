@@ -11,6 +11,7 @@ using CryptoExchange.Events;
 using StackExchange.Redis;
 using BCrypt.Net;
 using Microsoft.AspNetCore.Http.HttpResults;
+using System.Text.Json;
 namespace CryptoExchange.Features;
 public class RegisterHandler : IRequestHandler<RecordRegister,BaseResponse<UserDto>>
 {
@@ -69,9 +70,9 @@ public class RegisterHandler : IRequestHandler<RecordRegister,BaseResponse<UserD
         }
 
         await publisher.PublishAsync(new UserRegisteredEvent(userId: userModel.Id,registrationTime: DateTime.UtcNow), cancellationToken);
-        
         var rediskey = $"user:login:v1:{authModel.Login.Value}";
-        await redis.StringSetAsync(rediskey, userModel.Id.ToString(), TimeSpan.FromMinutes(10));
+        var cache = new UserCacheDto(userModel.Id.ToString(), record.Login.Value, authModel.Password);
+        await redis.StringSetAsync(rediskey, JsonSerializer.Serialize(cache), TimeSpan.FromMinutes(10));
 
         var UserDto = new UserDto
         {
