@@ -16,5 +16,9 @@ public class AuthUserConfiguration : IEntityTypeConfiguration<AuthUser>
             login.HasIndex(l => l.Value).IsUnique();
         });
         builder.Ignore(u => u.LoginValue);
+
+        builder.Property(a => a.UserId).IsRequired();
+
+        builder.HasOne(a => a.User).WithOne(u => u.AuthUser).HasForeignKey<AuthUser>(a => a.UserId);
     }
 }

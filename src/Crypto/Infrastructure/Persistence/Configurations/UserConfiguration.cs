@@ -19,10 +19,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         //Tag can be changed once every 3 weeks
         // builder.HasIndex(u => u.Email).IsUnique();  
 
-        builder.HasOne<User>().WithOne().HasForeignKey<AuthUser>
-        (
-            a => a.UserId
-        );
+
         builder.OwnsOne(u => u.Tag, tag =>
         {
             tag.Property(t => t.Value).HasColumnName("UserTag");
