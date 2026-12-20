@@ -17,7 +17,7 @@ namespace Crypto.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.0")
+                .HasAnnotation("ProductVersion", "10.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -148,8 +148,8 @@ namespace Crypto.Migrations
 
             modelBuilder.Entity("CryptoExchange.Models.AuthUser", b =>
                 {
-                    b.HasOne("CryptoExchange.Models.User", null)
-                        .WithOne()
+                    b.HasOne("CryptoExchange.Models.User", "User")
+                        .WithOne("AuthUser")
                         .HasForeignKey("CryptoExchange.Models.AuthUser", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -177,6 +177,8 @@ namespace Crypto.Migrations
 
                     b.Navigation("Login")
                         .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("CryptoExchange.Models.User", b =>
@@ -222,6 +224,11 @@ namespace Crypto.Migrations
 
                     b.Navigation("Tag")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("CryptoExchange.Models.User", b =>
+                {
+                    b.Navigation("AuthUser");
                 });
 #pragma warning restore 612, 618
         }
