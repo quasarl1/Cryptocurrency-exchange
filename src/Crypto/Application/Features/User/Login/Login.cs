@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using CryptoExchange.Common.Response;
 using CryptoExchange.Data;
+using CryptoExchange.Events;
 using CryptoExchange.Models;
 using FluentAssertions;
 using MediatR;
@@ -18,11 +19,13 @@ namespace CryptoExchange.Features;
 public class LoginHandler : IRequestHandler<LoginRecord, BaseResponse<AuthDto>>
 {
     private readonly DataBase db;
+    private readonly IEventPublisher publisher;
     private readonly ILogger logger;
     private readonly IConfiguration config;
     private readonly IDatabase redis;
-    public LoginHandler(DataBase _db, ILogger<LoginHandler> _logger,  IConnectionMultiplexer _multiplexer, IConfiguration _config)
+    public LoginHandler(IEventPublisher _publisher,DataBase _db, ILogger<LoginHandler> _logger,  IConnectionMultiplexer _multiplexer, IConfiguration _config)
     {
+        publisher = _publisher;
         db = _db;
         logger = _logger;
         config = _config;
@@ -52,13 +55,12 @@ public class LoginHandler : IRequestHandler<LoginRecord, BaseResponse<AuthDto>>
         using var ContexTransaction = await db.Database.BeginTransactionAsync(token);
 try 
 {
-if(!BCrypt.Net.BCrypt.Verify(record.Password.Value, user.AuthUser.Password)) throw new Exception("not");
-//return BaseResponse<AuthDto>.Fail("invalid credentials");
+if(!BCrypt.Net.BCrypt.Verify(record.Password.Value, user.AuthUser.Password)) throw new Exception("incorrect password");
     var claims = new[]
     {
         new Claim(JwtRegisteredClaimNames.Sub, user.Id),
         new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-        new Claim("login", user.AuthUser!.Login.ToString()), // !!!!!!!! change to VALUE
+        new Claim("login", user.AuthUser!.Login.ToString()), 
         // if user have a tag {claims.Add(new Claim("tag", user.Tag.ToString()));} in future
     };
     var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(config["Jwt:Key"]!));
@@ -70,10 +72,12 @@ if(!BCrypt.Net.BCrypt.Verify(record.Password.Value, user.AuthUser.Password)) thr
         expires: DateTime.UtcNow.AddMinutes(15),
         signingCredentials: creds);
     var access = new JwtSecurityTokenHandler().WriteToken(jwt);
+    var expiresAt = DateTimeOffset.UtcNow.AddMinutes(15);
+    await publisher.PublishAsync(new UserLoginEvent(userid: user.Id, logined: DateTimeOffset.UtcNow), token);
     return BaseResponse<AuthDto>.Ok(new AuthDto
     {
         AccessToken = access,
-        ExpiresIn = 15 * 60,
+        ExpiresAt = expiresAt,
         User = new UserDto
         {
             PublicName = user.PublicName?.Value,
