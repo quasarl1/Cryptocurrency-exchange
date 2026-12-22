@@ -174,13 +174,16 @@ using (var scope = app.Services.CreateScope())
 
 app.UseSerilogRequestLogging();
 // app.UseMiddleware<Checker>(); //add #1
+app.UseAuthentication();
+app.UseAuthorization(); 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
-    app.UseHangfireDashboard("/hangfire"); 
+    app.UseHangfireDashboard("/hangfire", new DashboardOptions
+    {
+        Authorization = new[] {new MyAuthFilter()}
+    }); 
 }
-app.UseAuthentication();
-app.UseAuthorization(); 
 app.MapControllers();
 app.Run();
