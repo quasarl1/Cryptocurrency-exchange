@@ -49,7 +49,7 @@ public class ProccessOutBoxJob
         switch(message.Type)
         {
             case "UserRegistered":
-                var userEvent = new UserRegisteredEvent(
+                var RegisterEvent = new UserRegisteredEvent(
                     userId: message.UserId!,
                     //ipAddress: message.IpAddress,
                     // email: message.Email,
@@ -57,8 +57,16 @@ public class ProccessOutBoxJob
                     // userTag: message.UserTag
                     registrationTime: message.CreatedAt!
                 );
-                await _service.LogAsync(userEvent,token);
+                await _service.LogAsync(RegisterEvent,token);
                 break;
+            case "UserLogined": 
+                var LoginEvent = new UserLoginEvent(
+                    userid: message.UserId,
+                    logined: message.CreatedAt
+                );
+                await _service.LogAsync(LoginEvent,token);
+                break;
+
             default:
                 _logger.LogWarning("Unknown message type: {Type}", message.Type);
                 break;
