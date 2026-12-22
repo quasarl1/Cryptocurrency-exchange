@@ -27,6 +27,16 @@ public class AuditService
             await _db.SaveChangesAsync(token);
             return;
                 }
+            case "UserLogined":
+                {
+                    var auditlog = new UserAuditLogs(
+                        userId: audit.UserId,
+                        action: audit.Action
+                    );
+                    await _db.logs.AddAsync(auditlog,token);
+                    await _db.SaveChangesAsync(token);
+                    return;
+                }
         }
     }
 }
