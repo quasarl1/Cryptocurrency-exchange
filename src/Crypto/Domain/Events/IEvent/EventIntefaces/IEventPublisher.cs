@@ -4,5 +4,5 @@ using Hangfire.Storage.Monitoring;
 namespace CryptoExchange.Events;
 public interface IEventPublisher
 {
-    Task PublishAsync(UserRegisteredEvent domainEvent, CancellationToken ct = default );
+    Task<T> PublishAsync<T>(T data, CancellationToken ct = default ) where T : DataPublish;
 }
