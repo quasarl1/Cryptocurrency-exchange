@@ -18,14 +18,21 @@ public class OutboxEventPublisher : IEventPublisher
     {
         _db = db;
     }
-    public async Task PublishAsync(UserRegisteredEvent domainEvent, CancellationToken ct = default)
+    public async Task<T> PublishAsync<T>(T data, CancellationToken ct = default) where T : DataPublish
     {
-        await _db.outboxMessages.AddAsync(new OutboxMessage 
+        await _db.outboxMessages.AddAsync(new OutboxMessage(
+            userId: data.UserId,
+            type: data.Action
+        ),ct
+        );
+        await _db.SaveChangesAsync(ct);
+        return data;
+    }
+}
+    /* await _db.outboxMessages.AddAsync(new OutboxMessage 
         (
             userId: domainEvent.UserId,
             type: "UserRegistered" 
         ),ct);
         await _db.SaveChangesAsync(ct);
-
-    }
-}
+        */
