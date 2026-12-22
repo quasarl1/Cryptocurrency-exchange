@@ -68,8 +68,8 @@ public class RegisterHandler : IRequestHandler<RecordRegister,BaseResponse<UserD
             ilogger.LogError(ex, "Registration Failed.");
             throw;
         }
-
-        await publisher.PublishAsync(new UserRegisteredEvent(userId: userModel.Id,registrationTime: DateTime.UtcNow), cancellationToken);
+        var b =new UserRegisteredEvent(userId: userModel.Id,registrationTime: DateTime.UtcNow);
+        await publisher.PublishAsync(b, cancellationToken);
         var rediskey = $"user:login:v1:{authModel.Login.Value}";
         var cache = new UserCacheDto(userModel.Id.ToString(), record.Login.Value, authModel.Password);
         await redis.StringSetAsync(rediskey, JsonSerializer.Serialize(cache), TimeSpan.FromMinutes(10));
