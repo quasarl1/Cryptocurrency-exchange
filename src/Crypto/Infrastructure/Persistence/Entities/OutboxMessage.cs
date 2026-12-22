@@ -9,8 +9,8 @@ public class OutboxMessage
     public string Id { get; private set; }
     public string UserId {get;private set;}
     public string Type { get; private set; }
-    public DateTime CreatedAt { get; private set; }
-    public DateTime? ProcessedAt { get; private set; }
+    public DateTimeOffset  CreatedAt { get; private set; }
+    public DateTimeOffset? ProcessedAt { get; private set; }
     /* public string IpAdress {get; private set;} */
     // have to add VO for checking ip
     public int RetryCount { get; private set; }
@@ -21,7 +21,7 @@ public class OutboxMessage
         UserId = userId!;
         Id = "outb_" + Guid.CreateVersion7();
         Type = type;
-        CreatedAt = DateTime.UtcNow;
+        CreatedAt = DateTimeOffset.UtcNow;
         ProcessedAt = null;
         RetryCount = 0;
         ErrorMessage = null;
@@ -29,7 +29,7 @@ public class OutboxMessage
     
     public void MarkAsProcessed()
     {
-        ProcessedAt = DateTime.UtcNow;
+        ProcessedAt = DateTimeOffset.UtcNow;
     }
         public void MarkAsFailed(string error)
     {

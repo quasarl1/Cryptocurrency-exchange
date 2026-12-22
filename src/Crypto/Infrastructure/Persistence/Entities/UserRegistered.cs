@@ -1,20 +1,22 @@
 using CryptoExchange.Models;
 using CryptoExchange.EventService;
+using Microsoft.Net.Http.Headers;
+using System.ComponentModel;
 namespace CryptoExchange.Events;
-public record UserRegisteredEvent : IAuditableInterface
+public record UserRegisteredEvent : DataPublish, IAuditableInterface
 {
     public string UserId { get; init; }
     /*public string? IpAddress { get; init; }
-     public string? Email { get; init; }
+    public string? Email { get; init; }
     public string? PublicName { get; init; }
     public string? UserTag { get; init; }
     */
-    public DateTime RegistrationTime { get; init; }
-    public string Action => "UserRegistered";
+    public DateTimeOffset RegistrationTime { get; init; }
+    public string Action {get; init;} = "UserRegistered";
 
-    public DateTime? Registered => throw new NotImplementedException();
+    public DateTimeOffset? Registered => throw new NotImplementedException();
 
-    public UserRegisteredEvent(string userId, DateTime registrationTime) 
+    public UserRegisteredEvent(string userId, DateTimeOffset registrationTime) 
     {
         UserId = userId;
         RegistrationTime = registrationTime;
