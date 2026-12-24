@@ -26,6 +26,7 @@ using FluentAssertions;
 using OpenTelemetry.Exporter;
 using Scalar.AspNetCore;
 using StackExchange.Redis;
+using Hangfire.Dashboard;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -165,25 +166,31 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
+    try {
     var recurringJobManager = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
     RecurringJob.AddOrUpdate<ProccessOutBoxJob>(
         "process-outbox",
         job => job.ExecuteAsync(CancellationToken.None),
         Cron.Minutely);
+    }
+    catch(PostgreSqlDistributedLockException ex)
+    {
+        app.Logger.LogWarning(ex, "Could not acquire recurring job lock, will retry later");
+    }
 }
 
 app.UseSerilogRequestLogging();
 // app.UseMiddleware<Checker>(); //add #1
-app.UseAuthentication();
-app.UseAuthorization(); 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
     app.UseHangfireDashboard("/hangfire", new DashboardOptions
     {
-        Authorization = new[] {new MyAuthFilter()}
+        Authorization = new IDashboardAuthorizationFilter[] {}
     }); 
 }
+app.UseAuthentication();
+app.UseAuthorization(); 
 app.MapControllers();
 app.Run();
